@@ -19,3 +19,6 @@ keys/*
 # OS noise
 .DS_Store
 Thumbs.db
+
+# Local-only lead data: contact history and anything naming who was approached
+registry/local/
