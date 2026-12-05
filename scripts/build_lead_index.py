@@ -39,6 +39,7 @@ REGISTRY = REPO / "registry"
 LOCAL = REGISTRY / "local"
 OUT = REGISTRY / "lead-index.csv"
 PARETO_OUT = LOCAL / "pareto.csv"
+PARETO_SHEET_OUT = LOCAL / "pareto-sheet.csv"
 
 OFFERS = ["fit_study", "fit_models", "fit_watch", "fit_pivot", "fit_money"]
 ROLES = {"", "sensor-market", "sensor-premarket", "research", "clinical", "funder"}
@@ -87,6 +88,7 @@ BUSINESS = {"K4", "K5", "K6", "K7", "K8"}
 BASE_VALUE = {"K1": 1, "K2": 2, "K3": 3, "K4": 3, "K5": 4, "K6": 3, "K7": 3, "K8": 4, "": 1}
 BASE_EFFORT = {"community": 1, "individual": 2, "startup": 2, "mid": 3, "enterprise": 4, "": 3}
 WARMTH_EFFORT = {"replied": -2, "sent": -1}
+VERIFY_ALIVE_EFFORT = 2  # status "verify-alive": first find out whether the company still exists
 
 
 def cluster(f: dict[str, int], role: str) -> str:
@@ -139,8 +141,10 @@ def value_score(primary: str, relevance: str, own_forecast: str, scale: str) -> 
     return clamp(v)
 
 
-def effort_score(scale: str, own_forecast: str, open_intake: str, warmth: str = "") -> int:
+def effort_score(scale: str, own_forecast: str, open_intake: str, warmth: str = "",
+                 status: str = "") -> int:
     e = BASE_EFFORT.get(scale, 3)
+    e += VERIFY_ALIVE_EFFORT if status == "verify-alive" else 0
     e += 1 if own_forecast == "yes" else 0
     e -= 1 if open_intake == "yes" else 0
     e += WARMTH_EFFORT.get(warmth, 0)
@@ -171,11 +175,11 @@ OVERRIDES: dict[str, tuple[tuple[int, int, int, int, int], str]] = {
     "jp:jp-ltt": ((0, 2, 0, 1, 0), "sensor-premarket"),
     "jp:jp-cureapp": ((0, 2, 1, 0, 0), ""),
     "jp:jp-micin": ((0, 2, 1, 0, 0), ""),
-    "jp:jp-arkray": ((1, 2, 1, 0, 0), "sensor-market"),
+    "jp:jp-arkray": ((1, 2, 1, 0, 0), ""),  # blood-glucose meters and a phone app, no CGM found
     "jp:jp-terumo": ((1, 2, 1, 0, 0), "sensor-market"),
     "jp:jp-dexcom-japan": ((1, 2, 1, 0, 0), "sensor-market"),
     "jp:jp-abbott-japan": ((1, 2, 1, 2, 0), "sensor-market"),
-    "jp:jp-phc-ascensia": ((1, 2, 1, 0, 0), "sensor-market"),
+    "jp:jp-phc-ascensia": ((1, 1, 0, 0, 0), ""),  # its diabetes division sells BGM, not CGM
     "jp:jp-renascience": ((0, 1, 0, 1, 0), "research"),
     "jp:jp-aist": ((0, 1, 0, 1, 0), "research"),
     "jp:jp-riken": ((0, 1, 0, 1, 0), "research"),
@@ -200,7 +204,8 @@ ALIASES: list[list[str]] = [
     ["li:thediabeteslink", "media:bl-thediabeteslink"],
     ["orgs:retete-diabetici-ro", "media:web-retete-diabetici"],
     ["orgs:ada", "media:fb-ada"],
-    ["cgm:dexcom", "media:yt-dexcom"],
+    ["cgm:abbott", "jp:jp-abbott-japan"],
+    ["cgm:dexcom", "media:yt-dexcom", "jp:jp-dexcom-japan"],
     ["orgs:srdnbm-ro", "venues:ws-srdnbm-congres"],
     ["orgs:frdnbm-ro", "venues:ws-frdnbm"],
     ["media:ig-ro-nicoletalupascu", "media:ig-ro-nicoletalupascu-2"],
@@ -232,7 +237,8 @@ def legacy_rows() -> list[dict]:
         a = attrs.get(src, {})
         out.append({
             "src": src, "name": name, "side": side, "segment": segment, "role": role,
-            "country": country, "url": url, "study_ask": ask, "business_ask": business_ask,
+            "country": country, "url": url, "study_ask": ask,
+            "business_ask": business_ask or a.get("business_ask", ""),
             "relevance": relevance, "status": status, "what_they_get": "",
             "org_scale": a.get("org_scale") or scale, "own_forecast": a.get("own_forecast") or own,
             "open_intake": a.get("open_intake") or intake, **dict(zip(OFFERS, scores)),
@@ -242,10 +248,16 @@ def legacy_rows() -> list[dict]:
         tier = int(r["tier"] or 3)
         premarket = tier == 4
         money = 1 if r["mfr_id"] in BIG_FOUR_IIS else 0
+        role = "sensor-premarket" if premarket else "sensor-market"
+        if r.get("role") == "integrator":  # sells a CGM made by someone else
+            role = ""
+        elif r.get("role"):
+            role = r["role"]
         add(f"cgm:{r['mfr_id']}", r["name"], "B3" if premarket else ("B1" if tier <= 2 else "B2"),
-            r["country"], r["website"], r["suggested_ask"], {1: "A", 2: "A", 3: "B"}.get(tier, "B"),
+            r["country"], r["website"], r["suggested_ask"],
+            r.get("relevance") or {1: "A", 2: "A", 3: "B"}.get(tier, "B"),
             r["status"], (0 if premarket else 1, 2, 0 if premarket else 1, 0, money),
-            "sensor-premarket" if premarket else "sensor-market", side="business",
+            role, side="business",
             scale=r.get("org_scale") or ("enterprise" if tier <= 2 else "startup" if premarket else "mid"),
             own=r.get("own_forecast") or "unknown", intake=r.get("open_intake") or "no",
             business_ask=r.get("business_ask", ""))
@@ -410,7 +422,8 @@ def main() -> int:
             "org_scale": lead["org_scale"], "own_forecast": lead["own_forecast"],
             "open_intake": lead["open_intake"],
             "value": value_score(primary, lead["relevance"], lead["own_forecast"], lead["org_scale"]),
-            "effort": effort_score(lead["org_scale"], lead["own_forecast"], lead["open_intake"]),
+            "effort": effort_score(lead["org_scale"], lead["own_forecast"], lead["open_intake"],
+                                   status=lead["status"]),
             "what_they_get": lead["what_they_get"] or CLUSTER_GET[primary],
             "our_ask": ask or CLUSTER_ASK[primary],
             "study_ask": lead["study_ask"] if primary in BUSINESS and lead["study_ask"] != ask else "",
@@ -435,7 +448,7 @@ def main() -> int:
         if r["primary_cluster"] == "K1":
             continue
         w = warm.get(r["lead_id"], {}).get("warmth", "")
-        eff = effort_score(r["org_scale"], r["own_forecast"], r["open_intake"], w)
+        eff = effort_score(r["org_scale"], r["own_forecast"], r["open_intake"], w, r["status"])
         pareto.append({
             "lead_id": r["lead_id"], "name": r["name"], "cluster": f"{r['primary_cluster']} {r['cluster_name']}",
             "tags": r["cluster_tags"], "value": r["value"], "effort": eff, "warmth": w,
@@ -453,6 +466,15 @@ def main() -> int:
     pareto.sort(key=lambda r: (-r["value"] / r["effort"], -r["value"], warm_first[r["warmth"]],
                                r["effort"], r["name"].lower()))
     write(PARETO_OUT, pareto)
+    # The Sheet is shared beyond this machine, so its copy carries no warmth: the
+    # same ranking computed without the contact history.
+    sheet = []
+    for r in pareto:
+        lead = next((x for x in out if x["lead_id"] == r["lead_id"]), None)
+        eff = lead["effort"] if lead else r["effort"]
+        sheet.append({k: v for k, v in {**r, "effort": eff}.items() if k != "warmth"})
+    sheet.sort(key=lambda r: (-r["value"] / r["effort"], -r["value"], r["effort"], r["name"].lower()))
+    write(PARETO_SHEET_OUT, sheet)
 
     counts = Counter(r["primary_cluster"] or "unclustered" for r in out)
     print(f"{OUT.relative_to(REPO)}: {len(out)} leads from {len(rows)} catalogue rows")

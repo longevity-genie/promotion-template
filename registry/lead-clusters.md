@@ -171,10 +171,14 @@ a budget. Clamped to 1-5.
 mid 3, enterprise 4, unknown 3. Then `own_forecast = yes` +1 (we would pitch against their own
 product), `open_intake = yes` −1. Clamped to 1-5.
 
+**Companies that may be gone.** A catalogue row with status `verify-alive` (Know Labs, Nemaura) gets
+effort +2: the first job is to find out whether the company still exists.
+
 **Warm contacts.** A lead that already replied is easier. That fact is contact history, so it never
 enters this public repo: the build reads `registry/local/warm-leads.csv` when it exists (effort −2 for
 a reply, −1 for a sent message with no reply) and writes the Pareto view to
-`registry/local/pareto.csv`, which feeds the Sheet. Without the local file the public index carries
+`registry/local/pareto.csv`. The Sheet gets `registry/local/pareto-sheet.csv`, the same ranking computed
+without warmth, because the Sheet is shared beyond this machine. Without the local file the public index carries
 the same scores with no warmth adjustment.
 
 **K1 is one row.** Recruiters are worked as one campaign with one recruitment pack, not lead by lead,
