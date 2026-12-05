@@ -147,7 +147,8 @@ lead catalogues carry them as columns):
 | K8 Money | 4 |
 
 Then: relevance A +1, relevance C −1. In K4-K7, `own_forecast = yes` −1, because they need us less.
-Clamped to 1-5.
+In K3-K7, `org_scale = community` −1: an open-source or volunteer project brings users and code, not
+a budget. Clamped to 1-5.
 
 **Effort, 1-5:** how hard a yes is. Base by `org_scale`: community 1, individual 2, startup 2,
 mid 3, enterprise 4, unknown 3. Then `own_forecast = yes` +1 (we would pitch against their own

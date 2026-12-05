@@ -130,10 +130,12 @@ def clamp(x: int) -> int:
     return max(1, min(5, x))
 
 
-def value_score(primary: str, relevance: str, own_forecast: str) -> int:
+def value_score(primary: str, relevance: str, own_forecast: str, scale: str) -> int:
     v = BASE_VALUE[primary] + {"A": 1, "C": -1}.get(relevance, 0)
     if primary in {"K4", "K5", "K6", "K7"} and own_forecast == "yes":
         v -= 1
+    if primary in {"K3", "K4", "K5", "K6", "K7"} and scale == "community":
+        v -= 1  # an open-source or volunteer community brings users and code, not a budget
     return clamp(v)
 
 
@@ -405,7 +407,7 @@ def main() -> int:
             "cluster_tags": tags(f, primary),
             "org_scale": lead["org_scale"], "own_forecast": lead["own_forecast"],
             "open_intake": lead["open_intake"],
-            "value": value_score(primary, lead["relevance"], lead["own_forecast"]),
+            "value": value_score(primary, lead["relevance"], lead["own_forecast"], lead["org_scale"]),
             "effort": effort_score(lead["org_scale"], lead["own_forecast"], lead["open_intake"]),
             "what_they_get": lead["what_they_get"] or CLUSTER_GET[primary],
             "our_ask": ask or CLUSTER_ASK[primary],
@@ -445,7 +447,9 @@ def main() -> int:
             "org_scale": "community", "own_forecast": "no", "open_intake": "no",
             "our_ask": CLUSTER_ASK["K1"], "url": "", "relevance": "",
         })
-    pareto.sort(key=lambda r: (-r["value"] / r["effort"], -r["value"], r["effort"], r["name"].lower()))
+    warm_first = {"replied": 0, "sent": 1, "": 2}
+    pareto.sort(key=lambda r: (-r["value"] / r["effort"], -r["value"], warm_first[r["warmth"]],
+                               r["effort"], r["name"].lower()))
     write(PARETO_OUT, pareto)
 
     counts = Counter(r["primary_cluster"] or "unclustered" for r in out)

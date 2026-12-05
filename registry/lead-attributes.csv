@@ -19,7 +19,7 @@ jp:jp-ncgm,enterprise,no,no,catalogue row: national centre holding J-DREAMS
 media:bl-t1dexchange,mid,no,no,catalogue row
 jp:jp-chiba-u,mid,yes,no,catalogue row: ML models predicting hypo/hyperglycaemia 6 h ahead
 li:diabetes-technology-research-group,mid,unknown,no,catalogue row: page not read
-jp:jp-longevity-consortium,community,no,no,catalogue row
+jp:jp-longevity-consortium,mid,no,no,catalogue row: consortium of scientists and clinicians
 jp:jp-kpum-longevity,mid,no,no,catalogue row
 jp:jp-kyoto-u-diabetes,mid,unknown,no,catalogue row: Bayesian AI health plans; not glucose forecasting
 jp:jp-renascience,startup,no,no,catalogue row
