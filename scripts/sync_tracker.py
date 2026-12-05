@@ -63,6 +63,7 @@ CSV_TABS = [
     ("cat_linkedin_people", "linkedin-people-catalogue.csv"),
     ("cat_media_creators", "media-catalogue.csv"),
     ("cat_diabetes_orgs", "diabetes-orgs-catalogue.csv"),
+    ("cat_cgm_vendors", "cgm-manufacturers-catalogue.csv"),
     ("cat_japan_contacts", "japan-contacts-catalogue.csv"),
     ("cat_workshop_venues", "workshop-venues-catalogue.csv"),
 ]
