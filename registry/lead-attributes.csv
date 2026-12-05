@@ -1,0 +1,48 @@
+source,org_scale,own_forecast,open_intake,basis
+li:diabetes-technology-society-1,mid,no,no,catalogue row: standards body and meetings
+li:aace,enterprise,no,no,catalogue row: national clinician body
+li:diabetes-educators-society,mid,no,no,catalogue row
+jp:jp-jds,enterprise,no,yes,catalogue row: annual meeting and the EFSD-JDS fellowship
+orgs:ada,enterprise,no,yes,catalogue row: research grants
+orgs:ddg,enterprise,no,no,catalogue row
+orgs:easd-efsd,enterprise,no,yes,catalogue row: EFSD grant calls
+orgs:frdnbm-ro,mid,no,no,catalogue row
+orgs:ispad,mid,no,no,catalogue row
+orgs:oedg,mid,no,no,catalogue row
+orgs:srdnbm-ro,mid,no,yes,catalogue row: published office mailbox for co-events
+orgs:tcoyd,mid,no,no,catalogue row
+li:dcberne,mid,unknown,yes,catalogue row: funds and hosts digital-diabetes projects
+li:eucitsci,mid,no,no,catalogue row
+li:flora-salim-6958986,mid,yes,no,catalogue row: her group built CGM-JEPA; upstream collaborator
+jp:jp-nagoya-u,mid,yes,no,catalogue row: AI system predicting glucose 30 min ahead
+jp:jp-ncgm,enterprise,no,no,catalogue row: national centre holding J-DREAMS
+media:bl-t1dexchange,mid,no,no,catalogue row
+jp:jp-chiba-u,mid,yes,no,catalogue row: ML models predicting hypo/hyperglycaemia 6 h ahead
+li:diabetes-technology-research-group,mid,unknown,no,catalogue row: page not read
+jp:jp-longevity-consortium,community,no,no,catalogue row
+jp:jp-kpum-longevity,mid,no,no,catalogue row
+jp:jp-kyoto-u-diabetes,mid,unknown,no,catalogue row: Bayesian AI health plans; not glucose forecasting
+jp:jp-renascience,startup,no,no,catalogue row
+jp:jp-uec-juntendo,mid,yes,no,catalogue row: XGBoost/SVM glucose-metabolism risk models
+jp:jp-aist,enterprise,unknown,no,catalogue row
+jp:jp-riken,enterprise,no,no,catalogue row
+orgs:daref,mid,no,no,catalogue row
+orgs:dri,mid,no,no,catalogue row
+orgs:joslin,enterprise,unknown,no,catalogue row
+li:glooko,mid,unknown,no,catalogue row: not checked
+li:bigfoot-biomedical-inc-,mid,unknown,no,catalogue row: not checked
+jp:jp-cureapp,startup,unknown,no,catalogue row
+jp:jp-micin,startup,unknown,no,catalogue row
+orgs:nightscout,community,no,yes,open-source project that accepts contributions; displays loop forecasts but has none of its own
+orgs:openaps,community,yes,yes,open-source; the oref algorithm predicts glucose
+orgs:tidepool,mid,yes,yes,Tidepool Loop is an AID algorithm with glucose prediction; Big Data Donation project
+jp:jp-arkray,enterprise,unknown,no,catalogue row
+jp:jp-dexcom-japan,enterprise,unknown,yes,catalogue row: developer.dexcom.com sandbox
+jp:jp-abbott-japan,enterprise,unknown,no,catalogue row
+jp:jp-terumo,enterprise,unknown,no,catalogue row
+jp:jp-phc-ascensia,enterprise,unknown,no,catalogue row
+jp:jp-ltt,startup,no,no,catalogue row: pre-market sensor venture
+jp:jp-efsd-jds-fellowship,enterprise,no,yes,catalogue row: recurring fellowship call
+jp:jp-amed,enterprise,no,yes,catalogue row: open joint calls with EU partners
+jp:jp-jst,enterprise,no,yes,catalogue row: open calls
+li:serpentineventures,startup,no,no,catalogue row: diabetes-tech venture fund

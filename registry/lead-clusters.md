@@ -53,17 +53,28 @@ from them, which is what the existing `suggested_ask` columns hold.
 | **K7 Other analytes** | The pipeline retrained on their analyte | A pilot on their data, which would be our first non-glucose proof |
 | **K8 Money only** | A fundable, ethics-cleared open project | A grant, an accelerator place, an investment |
 
+**Role.** Scores alone cannot separate a research lab from a recruiter: RIKEN and a patient forum can
+both score study 1, models 1. So each lead also gets one `role`: `sensor-market` (sells a glucose
+sensor), `sensor-premarket` (glucose sensing in R&D), `research` (a lab, hospital or consortium that
+holds or produces data), `clinical` (a clinician, clinic or professional society), `funder`, or blank.
+
 **Primary cluster.** Apply these rules in order; the first rule that matches decides:
 
-1. `fit_pivot = 2` → **K7**
-2. `fit_models = 2` and the lead makes a glucose sensor → **K5** if the sensor is on the market, **K6** if it is pre-market
-3. `fit_watch = 2`, or `fit_models = 2` without a sensor → **K4**
-4. `fit_study = 2` and `fit_models ≥ 1` (the lead holds data) → **K3**
-5. `fit_study = 2` and the lead is a clinician or clinic → **K2**
+1. `fit_models = 2` and role is `sensor-market` → **K5**; role `sensor-premarket` → **K6**.
+   A glucose maker with a second analyte (Abbott's glucose-ketone sensor, SiBionics' ketone line) stays
+   here and carries the tag K7.
+2. `fit_pivot = 2` → **K7**
+3. `fit_watch = 2`, or `fit_models = 2` → **K4**
+4. role `research` and (`fit_study ≥ 1` or `fit_models ≥ 1`) → **K3**
+5. role `clinical` and `fit_study ≥ 1` → **K2**
 6. `fit_study ≥ 1` → **K1**
-7. Only `fit_money` is above 0 → **K8**
+7. `fit_pivot ≥ 1` → **K7** (a sensor company whose data are thin or not yet human)
+8. `fit_money ≥ 1` → **K8**
+9. Anything else is left unclustered for a person to review.
 
-`fit_money` never makes a lead's primary cluster unless it is the only fit. A lead that also funds gets
+`scripts/build_lead_index.py` applies this rule; it is the only place the rule is implemented.
+
+`fit_money` decides the primary cluster only when nothing else fits (rule 8). A lead that also funds gets
 the tag **`+$`**. Every other cluster where a lead scores 2 is kept as a tag.
 
 **Duplicates.** One lead gets one ID. The index points at the lead's row in each source catalogue
@@ -74,8 +85,8 @@ catalogues.
 
 | Lead | Source row | Scores | Primary cluster |
 |---|---|---|---|
-| Abbott | `cgm:abbott` | 1 / 2 / 1 / 1 / 1 | K5, `+$` (investigator-initiated study grants) |
-| Sibionics | `cgm:sibionics` | 1 / 2 / 1 / 0 / 0 | K5 |
+| Abbott | `cgm:abbott` | 1 / 2 / 1 / 2 / 1 | K5, tags K7 (glucose-ketone sensor) and `+$` (investigator-initiated study grants) |
+| Sibionics | `cgm:sibionics` | 1 / 2 / 1 / 2 / 0 | K5, tag K7 (sells ketone sensors) |
 | Know Labs | `cgm:knowlabs` | 0 / 2 / 0 / 1 / 0 | K6 |
 | LTT (Osaka, mid-infrared) | `jp:jp-ltt` | 0 / 2 / 0 / 1 / 0 | K6 |
 | Glooko | `li:glooko` | 1 / 2 / 1 / 0 / 0 | K4 |
@@ -110,7 +121,48 @@ where the audience is clinical.
 Kept out of this public repo. It lives in `registry/local/contact-history.md`, which is gitignored.
 Every registry row still says `uncontacted`; the local file records which leads were already approached.
 
-## 6. Proposed index columns, once the scheme is accepted
+## 6. Pareto: most return for least push
+
+The `pareto` tab ranks leads by **leverage = value / effort**, so the cheap wins come first. Each lead
+carries three facts that drive effort (`registry/lead-attributes.csv` for the older catalogues; the
+lead catalogues carry them as columns):
+
+- `org_scale`: enterprise, mid, startup, individual, community
+- `own_forecast`: yes / no / unknown. A lead that already ships its own glucose forecast is a competitor
+  for our models. Roche (SmartGuide Predict) is the example: harder to sell to, and it needs us less.
+- `open_intake`: yes / no. A published route that invites our kind of approach: a research fund
+  (SiBionics), a trials mailbox (Know Labs), a developer sandbox (Dexcom), an open grant call.
+
+**Value, 1-5:** what a yes is worth in money, data, sensors, users or credibility.
+
+| Cluster | Base value |
+|---|---|
+| K1 Recruiters | 1 |
+| K2 Clinical voices | 2 |
+| K3 Science partners | 3 |
+| K4 Integrators | 3 |
+| K5 Glucose sensor makers | 4 |
+| K6 Pre-market glucose | 3 |
+| K7 Other analytes | 3 |
+| K8 Money | 4 |
+
+Then: relevance A +1, relevance C −1. In K4-K7, `own_forecast = yes` −1, because they need us less.
+Clamped to 1-5.
+
+**Effort, 1-5:** how hard a yes is. Base by `org_scale`: community 1, individual 2, startup 2,
+mid 3, enterprise 4, unknown 3. Then `own_forecast = yes` +1 (we would pitch against their own
+product), `open_intake = yes` −1. Clamped to 1-5.
+
+**Warm contacts.** A lead that already replied is easier. That fact is contact history, so it never
+enters this public repo: the build reads `registry/local/warm-leads.csv` when it exists (effort −2 for
+a reply, −1 for a sent message with no reply) and writes the Pareto view to
+`registry/local/pareto.csv`, which feeds the Sheet. Without the local file the public index carries
+the same scores with no warmth adjustment.
+
+**K1 is one row.** Recruiters are worked as one campaign with one recruitment pack, not lead by lead,
+so the Pareto view shows them as a single aggregated row.
+
+## 7. Index columns, once the scheme is accepted
 
 `lead_id, name, side, segment, fit_study, fit_models, fit_watch, fit_pivot, fit_money,
 primary_cluster, cluster_tags, what_they_get, our_ask, sources (catalogue:row_id;...),
