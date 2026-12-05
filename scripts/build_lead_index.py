@@ -113,7 +113,7 @@ def cluster(f: dict[str, int], role: str) -> str:
 
 
 def tags(f: dict[str, int], primary: str) -> str:
-    """Other clusters where the lead scores 2, plus +$ when it funds."""
+    """Other clusters where the lead scores 2, plus `funds` when it funds."""
     out = []
     if f["fit_pivot"] == 2 and primary != "K7":
         out.append("K7")
@@ -122,7 +122,7 @@ def tags(f: dict[str, int], primary: str) -> str:
     if f["fit_study"] == 2 and primary not in {"K1", "K2", "K3"}:
         out.append("K1")
     if f["fit_money"] >= 1 and primary != "K8":
-        out.append("+$")
+        out.append("funds")
     return ";".join(out)
 
 
@@ -208,6 +208,7 @@ ALIASES: list[list[str]] = [
     ["orgs:bt1d-usa", "media:ig-breakthrought1d"],
     ["li:eucitsci", "adjacent-creators:s4-eu-citizen-science"],
     ["academic-cohorts:s5-zoe", "adjacent-creators:s4-zoe"],
+    ["doctor-influencers:s1-us-attia", "adjacent-creators:s4-peter-attia"],
 ]
 NOT_DUPLICATES = {frozenset({"orgs:drwf-uk", "orgs:drwf-usa"})}
 

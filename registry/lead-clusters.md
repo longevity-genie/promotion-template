@@ -76,7 +76,7 @@ holds or produces data), `clinical` (a clinician, clinic or professional society
 `scripts/build_lead_index.py` applies this rule; it is the only place the rule is implemented.
 
 `fit_money` decides the primary cluster only when nothing else fits (rule 8). A lead that also funds gets
-the tag **`+$`**. Every other cluster where a lead scores 2 is kept as a tag.
+the tag **`funds`**. Every other cluster where a lead scores 2 is kept as a tag.
 
 **Duplicates.** One lead gets one ID. The index points at the lead's row in each source catalogue
 instead of copying it; ASCOTID, Beyond Type 1 and DiabeTech, for example, each sit in several
@@ -86,7 +86,7 @@ catalogues.
 
 | Lead | Source row | Scores | Primary cluster |
 |---|---|---|---|
-| Abbott | `cgm:abbott` | 1 / 2 / 1 / 2 / 1 | K5, tags K7 (glucose-ketone sensor) and `+$` (investigator-initiated study grants) |
+| Abbott | `cgm:abbott` | 1 / 2 / 1 / 2 / 1 | K5, tags K7 (glucose-ketone sensor) and `funds` (investigator-initiated study grants) |
 | Sibionics | `cgm:sibionics` | 1 / 2 / 1 / 2 / 0 | K5, tag K7 (sells ketone sensors) |
 | Know Labs | `cgm:knowlabs` | 0 / 2 / 0 / 1 / 0 | K6 |
 | LTT (Osaka, mid-infrared) | `jp:jp-ltt` | 0 / 2 / 0 / 1 / 0 | K6 |
@@ -95,7 +95,7 @@ catalogues.
 | CureApp | `jp:jp-cureapp` | 0 / 2 / 1 / 0 / 0 | K4 |
 | NCGM Japan | `jp:jp-ncgm` | 2 / 1 / 0 / 0 / 0 | K3 |
 | SugarMD (endocrinologist, YouTube) | `media:yt-sugarmd` | 2 / 0 / 0 / 0 / 0 | K2 |
-| Breakthrough T1D UK | `orgs:bt1d-uk` | 2 / 0 / 0 / 0 / 1 | K1, `+$` |
+| Breakthrough T1D UK | `orgs:bt1d-uk` | 2 / 0 / 0 / 0 / 1 | K1, `funds` |
 | AMED | `jp:jp-amed` | 0 / 0 / 0 / 0 / 2 | K8 |
 
 ## 4. Coverage
