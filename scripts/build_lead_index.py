@@ -97,7 +97,7 @@ def cluster(f: dict[str, int], role: str) -> str:
         return "K6"
     if f["fit_pivot"] == 2:
         return "K7"
-    if f["fit_watch"] == 2 or f["fit_models"] == 2:
+    if f["fit_watch"] == 2 or (f["fit_models"] == 2 and role != "research"):
         return "K4"
     if role == "research" and (f["fit_study"] >= 1 or f["fit_models"] >= 1):
         return "K3"
@@ -207,6 +207,7 @@ ALIASES: list[list[str]] = [
     ["media:yt-diabetech", "media:pod-diabetech"],
     ["orgs:bt1d-usa", "media:ig-breakthrought1d"],
     ["li:eucitsci", "adjacent-creators:s4-eu-citizen-science"],
+    ["academic-cohorts:s5-zoe", "adjacent-creators:s4-zoe"],
 ]
 NOT_DUPLICATES = {frozenset({"orgs:drwf-uk", "orgs:drwf-usa"})}
 

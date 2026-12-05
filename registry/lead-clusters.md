@@ -64,7 +64,8 @@ holds or produces data), `clinical` (a clinician, clinic or professional society
    A glucose maker with a second analyte (Abbott's glucose-ketone sensor, SiBionics' ketone line) stays
    here and carries the tag K7.
 2. `fit_pivot = 2` → **K7**
-3. `fit_watch = 2`, or `fit_models = 2` → **K4**
+3. `fit_watch = 2`, or `fit_models = 2` when role is not `research` → **K4**. A lab that builds
+   its own models is a peer, so it falls through to K3.
 4. role `research` and (`fit_study ≥ 1` or `fit_models ≥ 1`) → **K3**
 5. role `clinical` and `fit_study ≥ 1` → **K2**
 6. `fit_study ≥ 1` → **K1**
@@ -97,7 +98,23 @@ catalogues.
 | Breakthrough T1D UK | `orgs:bt1d-uk` | 2 / 0 / 0 / 0 / 1 | K1, `+$` |
 | AMED | `jp:jp-amed` | 0 / 0 / 0 / 0 / 2 | K8 |
 
-## 4. Coverage today (row counts, 2026-12-05)
+## 4. Coverage
+
+**Added by the 2026-12-05 research** (each file carries its own fit scores, evidence URLs and a
+verified date; the search budget ran out partway, so some rows rest on direct page reads only):
+
+| Catalogue | Rows | Segment |
+|---|---|---|
+| `doctor-influencers-catalogue.csv` | 21 | S1 (DE 2, JP 4, RO 3, EN 10, other 2) |
+| `glucose-apps-catalogue.csv` | 21 | S2/B5, including the open-source Wear OS and AID projects |
+| `adjacent-creators-catalogue.csv` | 26 | S4 longevity, quantified self, sport, citizen science |
+| `academic-cohorts-catalogue.csv` | 24 | S5 CGM cohorts and benchmark holders |
+| `funders-catalogue.csv` | 19 | F |
+| `cgm-manufacturers-catalogue.csv` | +10 | B2 2024-26 entrants; every maker now has a business ask |
+| `glucose-rnd-catalogue.csv` | 14 | B3 big tech and non-invasive R&D |
+| `other-analytes-catalogue.csv` | 25 | B4 ketones, lactate, cortisol, hormones, drugs, temperature, PPG platforms |
+
+**Before the research** (row counts on 2026-12-05):
 
 | Segment | Existing rows | Gap |
 |---|---|---|
