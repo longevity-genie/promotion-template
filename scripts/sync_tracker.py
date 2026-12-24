@@ -65,9 +65,26 @@ CSV_TABS = [
     ("cat_diabetes_orgs", "diabetes-orgs-catalogue.csv"),
     ("cat_cgm_vendors", "cgm-manufacturers-catalogue.csv"),
     ("lead_index", "lead-index.csv"),
+    ("cat_doctor_influencers", "doctor-influencers-catalogue.csv"),
+    ("cat_glucose_apps", "glucose-apps-catalogue.csv"),
+    ("cat_adjacent_creators", "adjacent-creators-catalogue.csv"),
+    ("cat_academic_cohorts", "academic-cohorts-catalogue.csv"),
+    ("cat_funders", "funders-catalogue.csv"),
+    ("cat_glucose_rnd", "glucose-rnd-catalogue.csv"),
+    ("cat_other_analytes", "other-analytes-catalogue.csv"),
     ("cat_japan_contacts", "japan-contacts-catalogue.csv"),
     ("cat_workshop_venues", "workshop-venues-catalogue.csv"),
 ]
+
+# Tabs maintained by hand in the sheet, never written by this script: --prune
+# leaves them alone. pareto keeps live formulas a sync would flatten, and its
+# source (registry/local/pareto-sheet.csv) is gitignored. Any archive_* tab is
+# kept too.
+HAND_KEPT_TABS = {"campaign_plan", "next_actions", "activity_review", "pareto"}
+
+
+def hand_kept(title: str) -> bool:
+    return title in HAND_KEPT_TABS or title.startswith("archive_")
 
 # Google rejects a cell over 50k characters, and a full post body can approach
 # that. Truncate visibly rather than failing the whole run.
@@ -388,8 +405,9 @@ def sync(sheet_id: str, creds, tabs: list[tuple[str, list[list]]],
     """Create missing tabs, then replace the contents of each one.
 
     With prune=True, any tab in the document that this run does not write is
-    deleted. Google refuses to delete the last remaining sheet, so a run that
-    would empty the document is refused here instead, with a clearer message.
+    deleted, except the hand-kept tabs (HAND_KEPT_TABS and archive_*). Google
+    refuses to delete the last remaining sheet, so a run that would empty the
+    document is refused here instead, with a clearer message.
     """
     from googleapiclient.discovery import build
 
@@ -399,7 +417,8 @@ def sync(sheet_id: str, creds, tabs: list[tuple[str, list[list]]],
                 for s in meta["sheets"]}
 
     if prune:
-        doomed = [t for t in existing if t not in {n for n, _ in tabs}]
+        doomed = [t for t in existing
+                  if t not in {n for n, _ in tabs} and not hand_kept(t)]
         if doomed and len(doomed) < len(existing):
             svc.batchUpdate(spreadsheetId=sheet_id, body={"requests": [
                 {"deleteSheet": {"sheetId": existing[t]}} for t in doomed]}).execute()

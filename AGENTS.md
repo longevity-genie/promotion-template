@@ -141,7 +141,7 @@ uv run --no-project python scripts/sync_tracker.py --no-buffer --prune
 uv run --no-project python scripts/style_tracker.py
 ```
 
-`--prune` refuses to run if it would empty the document, which is what happens when a `TRACKER_TABS` name does not match any tab this run builds.
+`--prune` refuses to run if it would empty the document, which is what happens when a `TRACKER_TABS` name does not match any tab this run builds. It never deletes the tabs kept by hand in the sheet (`campaign_plan`, `next_actions`, `activity_review`, `pareto`, and every `archive_*` tab); that list is `HAND_KEPT_TABS` in the script.
 
 
 The script discovers accounts by scanning `.env` for `*_BUFFER_API_KEY`, so
